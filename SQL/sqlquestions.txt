@@ -1,0 +1,189 @@
+create database pep;
+use pep;
+CREATE TABLE Users (
+    UserID INT PRIMARY KEY,
+    UserName VARCHAR(50),
+    City VARCHAR(50),
+    AccountType VARCHAR(20)
+);
+
+CREATE TABLE Deliveries (
+    DeliveryID INT PRIMARY KEY,
+    OrderID INT,
+    DeliveryStatus VARCHAR(20),
+    DeliveryTime INT,
+    FOREIGN KEY (OrderID) REFERENCES Orders(OrderID)
+);
+
+CREATE TABLE Restaurants (
+    RestaurantID INT PRIMARY KEY,
+    RestaurantName VARCHAR(100),
+    Cuisine VARCHAR(50),
+    Rating DECIMAL(2,1)
+);
+
+CREATE TABLE Orders (
+    OrderID INT PRIMARY KEY,
+    UserID INT,
+    RestaurantID INT,
+    BillAmount DECIMAL(10,2),
+    OrderDate DATE,
+    FOREIGN KEY (UserID) REFERENCES Users(UserID),
+    FOREIGN KEY (RestaurantID) REFERENCES Restaurants(RestaurantID)
+);
+
+INSERT INTO Users VALUES (1,'Aman Verma','Delhi','Premium');
+INSERT INTO Users VALUES (2,'Riya Sen','Mumbai','Regular');
+INSERT INTO Users VALUES (3,'Rahul Sharma','Bangalore','Premium');
+INSERT INTO Users VALUES (4,'Sneha Kapoor','Pune','Regular');
+INSERT INTO Users VALUES (5,'Arjun Mehta','Hyderabad','Premium');
+INSERT INTO Users VALUES (6,'Priya Nair','Chennai','Regular');
+INSERT INTO Users VALUES (7,'Karan Singh','Jaipur','Premium');
+INSERT INTO Users VALUES (8,'Neha Joshi','Ahmedabad','Regular');
+INSERT INTO Users VALUES (9,'Vikas Gupta','Lucknow','Premium');
+INSERT INTO Users VALUES (10,'Anjali Roy','Kolkata','Regular');
+INSERT INTO Users VALUES (11,'Mohit Jain','Delhi','Premium');
+INSERT INTO Users VALUES (12,'Pooja Das','Mumbai','Regular');
+INSERT INTO Users VALUES (13,'Rohan Bhatia','Pune','Premium');
+INSERT INTO Users VALUES (14,'Meera Iyer','Chennai','Regular');
+INSERT INTO Users VALUES (15,'Siddharth Rao','Hyderabad','Premium');
+
+INSERT INTO Restaurants VALUES (101,'Spice Symphony','North Indian',4.5);
+INSERT INTO Restaurants VALUES (102,'Pizza Express','Italian',3.9);
+INSERT INTO Restaurants VALUES (103,'Burger Hub','Fast Food',4.2);
+INSERT INTO Restaurants VALUES (104,'Dragon Bowl','Chinese',4.3);
+INSERT INTO Restaurants VALUES (105,'South Spice','South Indian',4.7);
+INSERT INTO Restaurants VALUES (106,'Biryani House','Hyderabadi',4.6);
+INSERT INTO Restaurants VALUES (107,'Taco Fiesta','Mexican',4.1);
+INSERT INTO Restaurants VALUES (108,'Sushi World','Japanese',4.8);
+INSERT INTO Restaurants VALUES (109,'Cafe Delight','Cafe',4.0);
+INSERT INTO Restaurants VALUES (110,'Royal Tandoor','Mughlai',4.4);
+INSERT INTO Restaurants VALUES (111,'Green Bowl','Healthy',4.2);
+INSERT INTO Restaurants VALUES (112,'The Pasta Corner','Italian',4.5);
+INSERT INTO Restaurants VALUES (113,'Punjab Grill','North Indian',4.6);
+INSERT INTO Restaurants VALUES (114,'Dosa Plaza','South Indian',4.1);
+INSERT INTO Restaurants VALUES (115,'Urban Kitchen','Multi Cuisine',4.3);
+
+INSERT INTO Orders VALUES (501,1,101,1200.00,'2026-07-15');
+INSERT INTO Orders VALUES (502,2,102,450.00,'2026-07-16');
+INSERT INTO Orders VALUES (503,3,103,780.00,'2026-07-16');
+INSERT INTO Orders VALUES (504,4,104,950.00,'2026-07-17');
+INSERT INTO Orders VALUES (505,5,105,670.00,'2026-07-17');
+INSERT INTO Orders VALUES (506,6,106,890.00,'2026-07-18');
+INSERT INTO Orders VALUES (507,7,107,540.00,'2026-07-18');
+INSERT INTO Orders VALUES (508,8,108,1550.00,'2026-07-19');
+INSERT INTO Orders VALUES (509,9,109,420.00,'2026-07-19');
+INSERT INTO Orders VALUES (510,10,110,1320.00,'2026-07-20');
+INSERT INTO Orders VALUES (511,11,111,610.00,'2026-07-20');
+INSERT INTO Orders VALUES (512,12,112,870.00,'2026-07-21');
+INSERT INTO Orders VALUES (513,13,113,980.00,'2026-07-21');
+INSERT INTO Orders VALUES (514,14,114,350.00,'2026-07-22');
+INSERT INTO Orders VALUES (515,15,115,1450.00,'2026-07-22');
+
+
+INSERT INTO Deliveries VALUES (901,501,'Delivered',25);
+INSERT INTO Deliveries VALUES (902,502,'Delivered',42);
+INSERT INTO Deliveries VALUES (903,503,'Cancelled',0);
+INSERT INTO Deliveries VALUES (904,504,'Delivered',30);
+INSERT INTO Deliveries VALUES (905,505,'In-Transit',18);
+INSERT INTO Deliveries VALUES (906,506,'Delivered',27);
+INSERT INTO Deliveries VALUES (907,507,'Delivered',35);
+INSERT INTO Deliveries VALUES (908,508,'Delivered',22);
+INSERT INTO Deliveries VALUES (909,509,'Cancelled',0);
+INSERT INTO Deliveries VALUES (910,510,'Delivered',40);
+INSERT INTO Deliveries VALUES (911,511,'In-Transit',20);
+INSERT INTO Deliveries VALUES (912,512,'Delivered',31);
+INSERT INTO Deliveries VALUES (913,513,'Delivered',28);
+INSERT INTO Deliveries VALUES (914,514,'Delivered',26);
+INSERT INTO Deliveries VALUES (915,515,'Delivered',33);
+
+
+show tables;
+select * from users;
+select * from restaurants;
+select * from orders;
+select users.UserName, restaurants.RestaurantName, orders.BillAmount
+from orders
+JOIN restaurants
+on orders.RestaurantID = restaurants.RestaurantID
+JOIN users
+ON orders.UserID = users.UserID;
+
+select distinct restaurants.RestaurantName
+from restaurants
+JOIN orders
+on restaurants.RestaurantID = orders.restaurantid
+where orders.orderid is not null;
+
+
+select orders.orderid, users.username
+from orders
+JOIN users on orders.userid=users.userid
+join restaurants on orders.restaurantid = restaurants.restaurantid
+where users.accounttype != 'Premium';
+
+select users.username, SUM(orders.billamount) as Total_Bill
+from users
+join orders
+on users.userid = orders.userid
+group by users.username;
+
+
+SELECT u.UserName,COUNT(o.OrderID) AS TotalOrders
+FROM Users u
+LEFT JOIN Orders o
+    ON u.UserID = o.UserID
+GROUP BY u.UserID, u.UserName;
+
+
+SELECT r.RestaurantName,SUM(o.BillAmount) AS TotalRevenue
+FROM Restaurants r
+JOIN Orders o
+    ON r.RestaurantID = o.RestaurantID
+JOIN Users u
+    ON o.UserID = u.UserID
+WHERE u.City = 'Delhi'
+GROUP BY r.RestaurantID, r.RestaurantName
+HAVING SUM(o.BillAmount) > 5000;
+
+
+SELECT r.RestaurantName,COUNT(d.DeliveryID) AS CancelledOrders
+FROM Restaurants r
+JOIN Orders o
+    ON r.RestaurantID = o.RestaurantID
+JOIN Deliveries d
+    ON o.OrderID = d.OrderID
+WHERE d.DeliveryStatus = 'Cancelled'
+GROUP BY r.RestaurantID, r.RestaurantName;
+
+
+SELECT DISTINCT u.UserName,u.City
+FROM Users u
+JOIN Orders o
+    ON u.UserID = o.UserID
+WHERE o.BillAmount >
+(
+    SELECT AVG(BillAmount)
+    FROM Orders
+);
+
+
+SELECT r.Cuisine,AVG(d.DeliveryTimeMinutes) AS AvgDeliveryTime
+FROM Restaurants r
+JOIN Orders o
+    ON r.RestaurantID = o.RestaurantID
+JOIN Deliveries d
+    ON o.OrderID = d.OrderID
+WHERE r.Rating > 4.0
+GROUP BY r.Cuisine;
+
+
+SELECT r.Cuisine,r.RestaurantName,COUNT(o.OrderID) AS OrderCount,
+RANK() OVER (
+	PARTITION BY r.Cuisine
+	ORDER BY COUNT(o.OrderID) DESC
+) AS RestaurantRank
+FROM Restaurants r
+LEFT JOIN Orders o
+ON r.RestaurantID = o.RestaurantID
+GROUP BY r.RestaurantID, r.RestaurantName, r.Cuisine;
